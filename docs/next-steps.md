@@ -1,11 +1,31 @@
-# 이어서 할 일 (2026-12-24 기준)
+# 이어서 할 일 (2026-12-24 기준, 같은 날 저장소·다음 순서 갱신)
 
 다음 세션의 리더와 Husky가 여기서부터 이어 간다. 자세한 결정과 검수 경과는 각 작업 문서에 있다. 상태 요약은 docs/milestones.md.
 
+## 바로 다음 순서
+
+에이전트 쪽 (리더가 맡긴다)
+
+1. app-dev: M6 D3 후속 4건과 D4를 이어서 끝낸다 (아래 '멈춘 작업'의 지시 그대로). 먼저 실패 테스트 1건을 고친다.
+2. reviewer: D3 후속과 D4를 함께 검수한다. 통과하면 리더가 M6-polish.md와 M6-checklist.md('3. 위치 로그 내보내기')를 고친다.
+3. 리더: milestones.md 상태 열을 갱신하고, 바뀐 내용을 GPS-Tracker-Dev에 커밋·push한다.
+4. 그 뒤 에이전트가 할 코드 일은 지도 플러그인 결정 뒤 D5뿐이다. 결정 전에는 Husky 체크리스트와 시나리오를 기다린다.
+
+Husky 쪽 (먼저 할수록 막힌 일이 풀리는 순서)
+
+1. M2-A6 실기기 확인과 결정 2건 (백그라운드 구조, 지도 플러그인). 결정에 따라 D5와 M3 B4 지도 영역이 열리고, 권장안이 안 되면 네이티브·헤드리스 부분을 다시 만든다.
+2. 판정 시나리오 7개와 기대 결과 형식 (docs/scenarios/, 지금은 README.md만 있음). M3 B5·B6이 이것을 기다린다.
+3. 맥미니 서버 확인 (M1 체크리스트, 응답 압축·보안 헤더).
+4. M3·M4·M6 실기기 체크리스트, 맥미니 Xcode 작업, Sentry 설정.
+5. M5 현장 주행 (관문 A), 그 뒤 실제 원고·사진 입력 (M6), M7 내부 배포.
+
+자세한 목록은 아래 'Husky가 할 일'.
+
 ## 저장소
 
-- 이 폴더는 2026-12-24에 로컬 git 저장소로 만들었다(원격 없음). 첫 커밋에 지금까지의 작업 전체가 들어 있다.
-- 맥미니용 공개 저장소 https://github.com/stargiveyou/GPS-Tracker-Server 는 따로다. server/, admin-web/, contracts/, 맥미니 체크리스트 두 개만 `node tools/sync-server-repo.mjs <clone 폴더>`로 맞춰 올린다. 마지막 push는 e7b8c95(2026-12-17, M6 D2·D2b). 그 뒤 server/·admin-web/·contracts/는 바뀌지 않았다. push는 Husky가 요청할 때만 한다.
+- 이 폴더는 2026-12-24에 git 저장소로 만들었고, 원격 `origin`은 https://github.com/stargiveyou/GPS-Tracker-Dev (공개 저장소, main 브랜치)다. 2026-12-24에 첫 커밋 c8eabc9와 인계 문서 커밋 7a72e03을 push했다. 공개 저장소라서 비밀 값(.env, env.json, key.properties, keystore, 실제 키·도메인)은 올리지 않는다.
+- 맥미니용 공개 저장소 https://github.com/stargiveyou/GPS-Tracker-Server 는 따로다. 이 폴더에 원격으로 붙이지 않는다. server/, admin-web/, contracts/, 맥미니 체크리스트 두 개만 `node tools/sync-server-repo.mjs <clone 폴더>`로 맞춰 올린다. 마지막 push는 e7b8c95(2026-12-17, M6 D2·D2b). 그 뒤 server/·admin-web/·contracts/는 바뀌지 않았다. push는 Husky가 요청할 때만 한다.
+- 그동안 쓰던 GPS-Tracker-Server 사본(예전 세션 scratchpad의 gps-server-repo)은 .git/config가 없어져 쓸 수 없다. 다음에 올릴 때는 새 scratch 폴더에 다시 clone한 뒤 sync 스크립트를 돌리고 `git status`로 확인한다.
 
 ## 마일스톤 상태
 
@@ -39,6 +59,7 @@ app-dev가 D3 후속과 D4를 하다가 세션이 끝났다. 2026-12-24 커밋 �
 
 - `flutter analyze`: info 1건 (lib/background/wake_log_csv.dart 75줄 prefer_interpolation_to_compose_strings)
 - `flutter test`: +505 ~1 **-1**. 실패 1건은 test/background/background_test.dart '디버그 기록 좌표(lat, lng)가 없다: 정해진 필드만 있고…'. D4에서 깨우기 기록에 지점 번호·거리 필드를 더하는 중이라 기존 필드 목록 테스트와 어긋난 것으로 보인다(좌표를 넣은 것인지 반드시 확인).
+  - 2026-12-24 리더 확인(analyze·test 결과는 위와 같음): 실패한 기록은 `{at, cause, acc, spd, dist, precise, ev, sp: [{e: ZoneStateChanged(entering), c: [9], d: 117}]}`이다. 새로 생긴 `sp`(이벤트·지점 번호·거리) 때문에 허용 필드 목록과 어긋난 것이고, lat·lng는 없다. 고칠 때는 허용 목록에 `sp`를 더하는 데서 그치지 말고, `sp` 안에도 좌표처럼 보이는 소수가 없는지 테스트로 막는다.
 - D4 중간 파일: lib/config/debug_log_policy.dart, lib/background/wake_log.dart, wake_log_csv.dart, background_runner.dart, lib/ui/wake_log_export.dart
 - D3 후속이 어디까지 됐는지는 확인하지 않았다: crash_scrub.dart·crash_scrub_test.dart·crash_reporting_test.dart가 검수 뒤 바뀌었을 수 있다.
 
