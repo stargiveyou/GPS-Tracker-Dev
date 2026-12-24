@@ -1,0 +1,48 @@
+/* 지도 화면 (W4). 마커·글자 상자(.mp-marker, .mp-label)는 코스 순서 화면도 쓴다. */
+.mp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .mp-layout { grid-template-columns: 1fr; } }
+.mp-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mp-map { height: calc(100vh - 260px); min-height: 420px; }
+.mp-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mp-side .card { padding: 14px 16px; }
+.mp-side .card + .card { margin-top: 0; }
+
+.mp-toolbar { display: flex; gap: 12px; flex-wrap: wrap; }
+.mp-checks { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px 6px; margin: 0; background: var(--surface); }
+.mp-checks legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
+.mp-checks label { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+
+.mp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.mp-ring { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); background: rgb(105 115 125 / 15%); vertical-align: middle; }
+.mp-ring.dashed { border-style: dashed; background: none; }
+.mp-ring.zone { border-color: #2563eb; }
+.mp-line { display: inline-block; width: 22px; height: 4px; border-radius: 2px; vertical-align: middle; }
+.mp-line.dashed { height: 0; border-top: 3px dashed; background: none; }
+
+.mp-legend ul { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.mp-list ol, .mp-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 360px; overflow: auto; }
+.mp-list li { padding: 4px 6px; border-radius: 6px; }
+.mp-list li.selected { background: #eef3fe; }
+.mp-list-item { display: flex; align-items: center; gap: 6px; width: 100%; border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.mp-list-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.mp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-list-sub { padding-left: 16px; }
+.mp-legs li { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+
+/* 지도 위 오버레이 */
+.mp-marker {
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px; border: 2px solid #fff;
+  color: #fff; font: 700 12px/24px system-ui, sans-serif; text-align: center; cursor: pointer;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%); white-space: nowrap;
+}
+.mp-marker.selected { outline: 3px solid #111827; }
+.mp-marker:focus-visible { outline: 3px solid var(--primary); }
+.mp-marker .mp-sub { font-weight: 500; opacity: .9; margin-left: 3px; }
+.mp-label { background: rgb(255 255 255 / 92%); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 12px; color: var(--text); white-space: nowrap; box-shadow: var(--shadow); }
+.mp-label-warn { border-color: #f1dcae; background: #fdf7ea; color: #7a4f0f; font-weight: 600; }
+
+.mp-info { width: 240px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; box-shadow: 0 4px 16px rgb(0 0 0 / 20%); font-size: 13px; line-height: 1.45; white-space: normal; }
+.mp-info-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.mp-info-head strong { flex: 1; font-size: 14px; }
+.mp-info-close { border: none; background: none; font-size: 18px; line-height: 1; cursor: pointer; color: var(--muted); }
+.mp-info-body { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; color: var(--text); }

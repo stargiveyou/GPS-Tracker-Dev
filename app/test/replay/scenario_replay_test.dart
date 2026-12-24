@@ -1,0 +1,111 @@
+// 로그 재생 테스트: docs/scenarios/*.csv (Husky 작성)를 판정 모듈에 넣어 돌린다.
+//
+// - docs/scenarios 폴더 자체가 없으면 실패한다 (경로가 틀렸거나 저장소가 덜 받아진 것이라 조용히 넘기면 안 된다).
+// - 폴더는 있는데 CSV가 0개면 'Husky 시나리오 없음'으로 건너뛴다.
+// - <이름>.expected.md는 사람이 쓴 문장이라 기계가 모두 대조하지 않는다. 재생 결과 표를 출력하고
+//   build/replay/<이름>.md로도 남기니, 기대 결과와 나란히 놓고 사람이 대조한다.
+// - 기계가 확인하는 것: CSV를 읽을 수 있음, expected.md가 있음, '코스:' 줄의 도로 유형,
+//   코스를 켜지 않은 시나리오는 이벤트 0개.
+// - 코스는 예제 코스(test/fixtures/hongseong_bundle.json)를 쓴다. 시나리오가 다른 코스를 쓰게 되면
+//   expected.md에 코스 bundle 파일을 적는 방법을 리더와 정한다.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:proximity_guide/judge/judge.dart';
+import 'package:proximity_guide/judge/models.dart';
+import 'package:proximity_guide/judge/replay.dart';
+
+import '../judge/synth.dart' show rules, exampleCourse;
+
+/// 기본은 ../docs/scenarios. 재생 틀 자체를 시험할 때만 SCENARIOS_DIR 환경 변수로 다른 폴더를 준다.
+final scenariosDir = Platform.environment['SCENARIOS_DIR'] ?? '../docs/scenarios';
+
+class ExpectedHeader {
+  ExpectedHeader({required this.courseLine, required this.profile, required this.courseOff});
+  final String? courseLine;
+  final String? profile;
+  final bool courseOff;
+}
+
+ExpectedHeader readHeader(String name, String md) {
+  String? courseLine;
+  for (final l in md.split(RegExp(r'\r?\n'))) {
+    final t = l.trim();
+    if (t.startsWith('코스:') || t.startsWith('코스 :')) {
+      courseLine = t.substring(t.indexOf(':') + 1).trim();
+      break;
+    }
+  }
+  String? profile;
+  final m = RegExp(r'\((city|national|highway)\)').firstMatch(courseLine ?? '');
+  if (m != null) profile = m.group(1);
+  final off = name.contains('course-off') ||
+      (courseLine != null && (courseLine.contains('켜지 않') || courseLine == '없음'));
+  return ExpectedHeader(courseLine: courseLine, profile: profile, courseOff: off);
+}
+
+void main() {
+  final dir = Directory(scenariosDir);
+  if (!dir.existsSync()) {
+    test('docs/scenarios 로그 재생', () {
+      fail('시나리오 폴더가 없습니다: ${dir.absolute.path}\n'
+          'app/ 에서 flutter test를 실행했는지, docs/scenarios/ 가 저장소에 있는지 확인하세요.');
+    });
+    return;
+  }
+  final csvs = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.csv')).toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+
+  if (csvs.isEmpty) {
+    test('docs/scenarios 로그 재생', () {}, skip: 'Husky 시나리오 없음');
+    return;
+  }
+
+  for (final csv in csvs) {
+    final name = csv.uri.pathSegments.last.replaceAll(RegExp(r'\.csv$'), '');
+    test('시나리오 $name', () {
+      final expectedFile = File('$scenariosDir/$name.expected.md');
+      expect(expectedFile.existsSync(), isTrue,
+          reason: '$name.expected.md가 없습니다. 시나리오는 csv와 expected.md 두 파일이다 (docs/scenarios/README.md).');
+      final header = readHeader(name, expectedFile.readAsStringSync());
+
+      final course = header.profile == null
+          ? exampleCourse
+          : JudgeCourse(id: exampleCourse.id, roadProfile: header.profile!, spots: exampleCourse.spots);
+      final samples = parseLocationCsv(csv.readAsStringSync());
+      expect(samples, isNotEmpty, reason: '$name.csv에 위치가 없습니다');
+
+      final events = runJudge(
+        JudgeSetup(
+          rules: rules,
+          course: header.courseOff ? null : course,
+          destinationSpotId: header.courseOff ? null : course.firstSpotId,
+        ),
+        samples,
+      );
+
+      final report = StringBuffer()
+        ..writeln('# 재생 결과: $name')
+        ..writeln()
+        ..writeln('- expected.md 코스 줄: ${header.courseLine ?? '(없음)'}')
+        ..writeln('- 재생한 코스: ${header.courseOff ? '켜지 않음' : '예제 코스 (${course.roadProfile})'}')
+        ..writeln('- 위치 ${samples.length}개')
+        ..writeln()
+        ..write(formatEventTable(events, course: course))
+        ..writeln()
+        ..writeln(formatSummary(events, course: course))
+        ..writeln()
+        ..writeln('## 진단 이벤트 포함')
+        ..writeln()
+        ..write(formatEventTable(events, course: course, includeDiagnostics: true));
+      final out = File('build/replay/$name.md')..parent.createSync(recursive: true);
+      out.writeAsStringSync(report.toString());
+      // ignore: avoid_print
+      print(report);
+
+      if (header.courseOff) {
+        expect(events, isEmpty, reason: '코스를 켜지 않은 시나리오는 이벤트가 0개여야 한다');
+      }
+    });
+  }
+}

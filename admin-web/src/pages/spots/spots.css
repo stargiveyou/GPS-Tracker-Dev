@@ -1,0 +1,68 @@
+/* 지점 목록·지점 편집 화면 (W3) */
+
+/* ---- 목록 ---- */
+.spot-filters { margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; }
+.spot-table td { white-space: nowrap; }
+.spot-table td:nth-child(3) { white-space: normal; min-width: 140px; }
+.spot-row-actions { justify-content: flex-end; flex-wrap: nowrap; }
+
+/* ---- 편집 ---- */
+.spot-tabs { margin: -20px -20px 16px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.spot-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+@media (max-width: 1000px) { .spot-edit-grid { grid-template-columns: minmax(0, 1fr); } }
+.spot-edit-grid .card + .card { margin-top: 0; }
+.grid-2.tight { gap: 0 12px; }
+.grow { flex: 1; }
+.warn { color: var(--warning); font-weight: 600; }
+.radius-slider { margin: -6px 0 14px; flex-wrap: nowrap; }
+.body-editor { min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.body-preview { min-height: 220px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 14px; }
+.coord-paste { margin-bottom: 14px; }
+.coord-paste .field-label { display: block; margin-bottom: 4px; }
+.coord-paste .field-msg { display: block; margin-top: 4px; }
+.coord-error { margin: -8px 0 10px; }
+.spot-edit-foot { margin-top: 16px; }
+
+.seg { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 6px; cursor: pointer; }
+.seg.on { background: #eef3fe; border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+/* ---- 지도 ---- */
+.spot-map .kakao-map { height: 420px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 2px; }
+
+/* ---- 사진 ---- */
+.upload-log { list-style: none; padding: 8px 12px; margin: 0 0 12px; background: var(--bg); border-radius: 6px; }
+.upload-log li.error { color: var(--danger); }
+.upload-log .warning-text { color: #7a4f0f; font-weight: 600; }
+.image-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.image-item { display: flex; gap: 12px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.image-item img { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; background: var(--bg); flex: none; }
+.image-meta { flex: 1; gap: 6px; min-width: 0; }
+.confirm-thumb { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 6px; }
+
+/* ---- 앱 미리보기 ---- */
+.app-preview .phone {
+  position: relative; width: 300px; max-width: 100%; height: 560px; margin: 12px auto 0;
+  border: 10px solid #1d2329; border-radius: 34px; background: #f2f3f5; overflow: hidden;
+}
+.phone-notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 110px; height: 18px; background: #1d2329; border-radius: 0 0 12px 12px; z-index: 3; }
+.phone-screen { height: 100%; overflow-y: auto; padding: 26px 10px 12px; }
+.phone-screen.driving { background: linear-gradient(#3b4a5a, #1f2a36); }
+.app-toast { background: rgb(29 35 41 / 92%); color: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.app-toast-title { font-weight: 700; font-size: 14px; }
+.app-toast-text { font-size: 13px; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.app-card-cover { display: block; width: 100%; height: 150px; object-fit: cover; background: #dde1e6; }
+.app-card-cover.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
+.app-card-caption { font-size: 12px; color: var(--muted); padding: 4px 12px 0; }
+.app-card-body { padding: 10px 12px 14px; font-size: 14px; }
+.app-card-code { font-size: 12px; font-weight: 700; color: var(--primary); }
+.app-card-summary { color: var(--muted); }
+.headsup { background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 16px rgb(0 0 0 / 30%); }
+.headsup-app { font-size: 11px; color: var(--muted); }
+.headsup-title { font-weight: 700; font-size: 14px; }
+.headsup-text { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.driving-note { margin-top: 18px; color: #e8edf2; font-size: 13px; text-align: center; padding: 0 8px; }
+.driving-note .muted { color: #b7c2cc; margin-top: 6px; }

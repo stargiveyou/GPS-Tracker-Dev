@@ -1,0 +1,21 @@
+{
+  "name": "gps-location-tracker-server-win",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Windows 테스트 서버. 서버 코드(src, db)는 ../server 를 그대로 쓰고, OS에 따라 다른 부분만 여기 둔다.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "pg:init": "node --env-file=.env scripts/pg.mjs init",
+    "pg:start": "node --env-file=.env scripts/pg.mjs start",
+    "pg:stop": "node --env-file=.env scripts/pg.mjs stop",
+    "pg:status": "node --env-file=.env scripts/pg.mjs status",
+    "start": "node --env-file=.env ../server/src/server.mjs",
+    "migrate": "node --env-file=.env ../server/src/cli/migrate.mjs",
+    "create-admin": "node --env-file=.env ../server/src/cli/create-admin.mjs",
+    "web": "node --env-file=.env scripts/web.mjs",
+    "test": "node --import ./test/register.mjs --test --test-concurrency=1 \"../server/test/*.test.mjs\" \"test/*.test.mjs\""
+  }
+}

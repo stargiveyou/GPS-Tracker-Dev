@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 매일 03:30에 DB와 사진을 백업한다. 맥미니가 잠들어 있었으면 깨어난 뒤 실행된다.
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.gps.backup.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.gps.backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/CHANGE_ME/gps/server/backup/backup.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/Users/CHANGE_ME/gps/logs/backup-launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/CHANGE_ME/gps/logs/backup-launchd.log</string>
+</dict>
+</plist>

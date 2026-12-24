@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- flutter_local_notifications는 아이콘을 이름 문자열('ic_stat_spot')로 찾는다. 릴리스 리소스 축소에서 지워지지 않게 한다. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_spot" />

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 매달 1일 04:30에 최신 백업으로 복원 시험을 한다. 결과는 백업 폴더의 logs/backup.log
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.gps.restore-test.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.gps.restore-test</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/CHANGE_ME/gps/server/backup/restore-test.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict><key>Day</key><integer>1</integer><key>Hour</key><integer>4</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/Users/CHANGE_ME/gps/logs/backup-launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/CHANGE_ME/gps/logs/backup-launchd.log</string>
+</dict>
+</plist>

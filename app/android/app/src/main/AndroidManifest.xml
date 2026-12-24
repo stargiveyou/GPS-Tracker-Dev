@@ -1,0 +1,113 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 동기화(GET /api/version, /api/bundle). Flutter 템플릿은 debug/profile 매니페스트에만 넣어 릴리스에서 빠져 있었다. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- 위치: 정확한 위치(Android 12+는 사용자가 대략적 위치만 줄 수 있어 따로 확인), 백그라운드(항상 허용).
+         Android 10+ 지오펜스는 ACCESS_BACKGROUND_LOCATION이 있어야 등록된다. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+
+    <!-- 위치 타입 포그라운드 서비스 (Android 14부터 타입별 권한) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+
+    <!-- 지점 알림 (Android 13+ 런타임 권한) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <!-- 재부팅 뒤 지오펜스 재등록 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
+    <application
+        android:label="근접 안내"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- 투어 구역 안에서만 도는 위치 포그라운드 서비스. 헤드리스 Flutter 엔진에 위치를 넘긴다. -->
+        <service
+            android:name=".TourLocationService"
+            android:exported="false"
+            android:foregroundServiceType="location"/>
+
+        <!-- GeofencingClient의 PendingIntent가 보내는 진입·이탈 이벤트 (앱 안에서만) -->
+        <receiver
+            android:name=".GeofenceReceiver"
+            android:exported="false"/>
+
+        <!-- 부팅 완료·앱 업데이트 뒤 켠 코스의 구역 재등록 작업 (BootReceiver가 예약). 시스템(BIND_JOB_SERVICE)만 묶을 수 있다. -->
+        <service
+            android:name=".ZoneReregisterJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+
+        <!-- 부팅 완료·앱 업데이트 뒤 켠 코스의 구역 재등록 예약. 두 액션 모두 시스템만 보낼 수 있는 보호된 방송이다.
+             LOCKED_BOOT_COMPLETED는 받지 않는다 (Direct Boot 전에는 저장소를 읽을 수 없다. BootReceiver.kt). -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <!-- 음성 안내 (M4 C4, flutter_tts): Android 11+ 패키지 공개 범위 때문에 TTS 엔진을 찾으려면 적어야 한다. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- 길 안내 (A4): 카카오내비 설치 확인(Kakao SDK가 패키지로 확인), 카카오맵 자동차 길찾기 URL 스킴 대체,
+             둘 다 없을 때 설치 페이지(https). Android 11+ 패키지 공개 범위 때문에 여기에 적어야 보인다. -->
+        <package android:name="com.locnall.KimGiSa"/>
+        <package android:name="net.daum.android.map"/>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="kakaonavi-sdk"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="kakaomap"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+    </queries>
+</manifest>

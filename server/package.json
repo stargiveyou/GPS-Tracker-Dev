@@ -1,0 +1,19 @@
+{
+  "name": "gps-location-tracker-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.mjs",
+    "migrate": "node --env-file=.env src/cli/migrate.mjs",
+    "create-admin": "node --env-file=.env src/cli/create-admin.mjs",
+    "test": "node --test --test-concurrency=1 \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "pg": "^8.13.0",
+    "sharp": ">=0.34.0 <1.0.0"
+  }
+}

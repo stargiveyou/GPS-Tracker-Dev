@@ -1,0 +1,203 @@
+{
+  "_comment": "예제 코스(docs/plan.md 20~37줄, 홍성 7곳). 판정 단위 테스트와 재생 도구용 fixture이며 Husky 시나리오가 아니다. route_legs는 직선 자리 표시(needs_check).",
+  "version": 1,
+  "min_app_version": "1.0.0",
+  "groups": [
+    {
+      "id": "course-hongseong",
+      "title": "홍성 예제 코스",
+      "summary": "판정 규칙 시험용 예제 7곳",
+      "body": "",
+      "cover_path": null,
+      "sort_order": 1,
+      "road_profile": "national",
+      "spots": [
+        {
+          "id": "spot-9",
+          "code": "9",
+          "name": "예제 지점 9",
+          "summary": "예제 지점 9에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 9의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.515313,
+          "lng": 126.593953,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": null,
+          "sort_order": 1,
+          "images": []
+        },
+        {
+          "id": "spot-8",
+          "code": "8",
+          "name": "예제 지점 8",
+          "summary": "예제 지점 8에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 8의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.515538,
+          "lng": 126.603516,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": null,
+          "sort_order": 2,
+          "images": []
+        },
+        {
+          "id": "spot-7",
+          "code": "7",
+          "name": "예제 지점 7",
+          "summary": "예제 지점 7에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 7의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.516687,
+          "lng": 126.598641,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": null,
+          "sort_order": 3,
+          "images": []
+        },
+        {
+          "id": "spot-6-1",
+          "code": "6-1",
+          "name": "예제 지점 6-1",
+          "summary": "예제 지점 6-1에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 6-1의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.515262,
+          "lng": 126.600047,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": null,
+          "sort_order": 4,
+          "images": []
+        },
+        {
+          "id": "spot-6-2",
+          "code": "6-2",
+          "name": "예제 지점 6-2",
+          "summary": "예제 지점 6-2에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 6-2의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.525462,
+          "lng": 126.594953,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": "north-6-2-5",
+          "sort_order": 5,
+          "images": []
+        },
+        {
+          "id": "spot-5",
+          "code": "5",
+          "name": "예제 지점 5",
+          "summary": "예제 지점 5에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 5의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.525562,
+          "lng": 126.595203,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": "north-6-2-5",
+          "sort_order": 6,
+          "images": []
+        },
+        {
+          "id": "spot-4",
+          "code": "4",
+          "name": "예제 지점 4",
+          "summary": "예제 지점 4에 가까워졌습니다",
+          "body": "홍성 예제 코스 지점 4의 설명 (판정 시험용 예제 데이터).",
+          "lat": 36.517937,
+          "lng": 126.597047,
+          "enter_radius": null,
+          "exit_radius": null,
+          "cluster_key": null,
+          "sort_order": 7,
+          "images": []
+        }
+      ],
+      "route_legs": [
+        {
+          "from_spot": "spot-9",
+          "to_spot": "spot-8",
+          "path": [
+            [
+              126.593953,
+              36.515313
+            ],
+            [
+              126.603516,
+              36.515538
+            ]
+          ],
+          "distance_m": null,
+          "duration_s": null,
+          "status": "needs_check"
+        },
+        {
+          "from_spot": "spot-8",
+          "to_spot": "spot-7",
+          "path": [
+            [
+              126.603516,
+              36.515538
+            ],
+            [
+              126.598641,
+              36.516687
+            ]
+          ],
+          "distance_m": null,
+          "duration_s": null,
+          "status": "needs_check"
+        },
+        {
+          "from_spot": "spot-7",
+          "to_spot": "spot-6-1",
+          "path": [
+            [
+              126.598641,
+              36.516687
+            ],
+            [
+              126.600047,
+              36.515262
+            ]
+          ],
+          "distance_m": null,
+          "duration_s": null,
+          "status": "needs_check"
+        },
+        {
+          "from_spot": "spot-6-1",
+          "to_spot": "spot-6-2",
+          "path": [
+            [
+              126.600047,
+              36.515262
+            ],
+            [
+              126.594953,
+              36.525462
+            ]
+          ],
+          "distance_m": null,
+          "duration_s": null,
+          "status": "needs_check"
+        },
+        {
+          "from_spot": "spot-5",
+          "to_spot": "spot-4",
+          "path": [
+            [
+              126.595203,
+              36.525562
+            ],
+            [
+              126.597047,
+              36.517937
+            ]
+          ],
+          "distance_m": null,
+          "duration_s": null,
+          "status": "needs_check"
+        }
+      ]
+    }
+  ]
+}

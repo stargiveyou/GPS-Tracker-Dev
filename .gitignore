@@ -1,0 +1,30 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+backup.env
+*.keystore
+*.jks
+key.properties
+
+# Node / 관리자 웹
+node_modules/
+dist/
+
+# Flutter
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/ios/Pods/
+
+# 서버 데이터 (맥미니에만 둔다)
+server/data/
+server/media/
+server-win/data/
+server-win/media/
+*.dump
+
+# 기타
+.DS_Store
+Thumbs.db

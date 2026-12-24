@@ -1,0 +1,32 @@
+/* 코스 순서 화면 (W4). 지도 위 마커·글자 상자는 ../map/map.css */
+.op-layout { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .op-layout { grid-template-columns: 1fr; } }
+.op-left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.op-left .card { padding: 14px 16px; }
+.op-left .card + .card { margin-top: 0; }
+.op-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.op-map { height: calc(100vh - 240px); min-height: 460px; }
+
+.op-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.op-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  position: relative;
+}
+.op-item.dragging { z-index: 5; box-shadow: 0 6px 18px rgb(0 0 0 / 18%); border-color: var(--primary); }
+.op-handle { border: none; background: none; cursor: grab; font-size: 18px; line-height: 1; padding: 2px 4px; color: var(--muted); touch-action: none; border-radius: 4px; }
+.op-handle:active { cursor: grabbing; }
+.op-handle:focus-visible { outline: 2px solid var(--primary); }
+.op-index { min-width: 24px; height: 24px; border-radius: 12px; background: var(--active); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.op-code { font-weight: 700; }
+.op-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.op-summary .issue-list { margin-top: 4px; }
+.op-dist { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; }
+.op-dist-value { font-size: 18px; font-variant-numeric: tabular-nums; }
+.op-longer { color: var(--danger); }
+.op-shorter { color: var(--success); }
+
+.op-legs { margin-top: 16px; }
+.op-legs .table { margin: 8px 0; }
+.op-needs-check td { background: #fdf7ea; }

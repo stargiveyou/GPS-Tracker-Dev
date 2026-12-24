@@ -1,0 +1,22 @@
+{
+  "_comment": "contracts/rules.md의 판정 상수를 코드에서 읽을 수 있게 옮긴 것. 리더만 수정. rules.md와 값이 다르면 안 된다.",
+  "road_profiles": {
+    "city": { "label": "시내", "enter_radius_m": 80, "speed_factor_s": 6, "accuracy_cut_m": 40 },
+    "national": { "label": "국도", "enter_radius_m": 120, "speed_factor_s": 8, "accuracy_cut_m": 50 },
+    "highway": { "label": "고속도로 인근", "enter_radius_m": 250, "speed_factor_s": 10, "accuracy_cut_m": 60 }
+  },
+  "default_road_profile": "national",
+  "exit_radius_ratio": 1.5,
+  "enter_confirm_count": 2,
+  "renotify_wait_s": 600,
+  "driving_speed_kmh": 10,
+  "signal_gap_s": 5,
+  "signal_gap_skip_count": 2,
+  "enter_radius_range_m": { "min": 30, "max": 500 },
+  "tour_zone_margin_m": 300,
+  "admin_warnings": {
+    "tour_zone_max_radius_m": 30000,
+    "summary_max_chars": 60,
+    "upload_target_kb": 300
+  }
+}

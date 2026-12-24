@@ -1,0 +1,19 @@
+/* 변경 이력 화면 */
+.changes-tabs { margin: -8px 0 16px; border-bottom: 1px solid var(--border); }
+.changes-filter select { min-width: 200px; }
+.changes-table .nowrap { white-space: nowrap; }
+.changes-col-toggle { width: 36px; padding-right: 0 !important; }
+.changes-row { cursor: pointer; }
+.changes-row.open { background: #f4f7fd; }
+.changes-toggle { border: none; background: none; cursor: pointer; font-size: 14px; color: var(--muted); padding: 2px 6px; }
+.changes-entity { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-right: 2px; }
+.changes-detail > td { background: #fafbfc; }
+.changes-diff { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.changes-diff th, .changes-diff td { padding: 6px 8px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+.changes-diff thead th { background: #f0f2f5; color: var(--muted); font-weight: 600; }
+.changes-diff tbody th { width: 110px; font-weight: 600; background: var(--surface); }
+.changes-before { background: #fdf3f3; }
+.changes-after { background: #f0f9f3; }
+.changes-value { white-space: pre-wrap; word-break: break-word; display: block; max-height: 240px; overflow: auto; }
+.changes-more { justify-content: center; margin-top: 12px; }
+.changes-notice { font-weight: 600; margin: 0; }
