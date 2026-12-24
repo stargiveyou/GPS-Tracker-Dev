@@ -2,6 +2,7 @@
 
 기획서 전체: docs/plan.md (원본 https://claude.ai/artifact/X4FU4fZSDkToVAjwxZ7uF9 에서 내보낸 사본)
 마일스톤과 진행 상태: docs/milestones.md
+이어서 할 일(세션 인계): docs/next-steps.md
 팀 구성 화이트보드(사람용 링크): https://claude.ai/artifact/GmxXJRG7YvHadeW4v5KKtt
 
 작업을 시작하기 전에 docs/plan.md에서 해당 마일스톤과 관련 섹션을 읽는다.
