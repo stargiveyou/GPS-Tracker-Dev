@@ -7,14 +7,14 @@
 에이전트 쪽: M6 D3 후속과 D4까지 끝났다(2026-12-25). 결정 없이 할 수 있는 코드 일은 남지 않았다.
 
 - 지도 플러그인 결정 뒤: D5 지도 화면 (M3 B4 지도 영역 포함).
-- 시나리오가 오면: M3 B5·B6 로그 재생.
+- Husky가 시나리오 초안을 확인하면: docs/scenarios/로 옮기고 M3 B6 검수 (B5 자동 대조는 초안 형식으로 구현됨, 초안 7개 통과).
 - 실기기 체크리스트에서 문제가 나오면 그 수정.
 - 앱 테스트 간헐 실패 해결 (2026-12-25): `app_state_test.dart`의 B7 '코스를 끄면 남은 받기를 멈추고…'가 동시에 시작한 받기의 요청을 기다리지 않고 셌다. 앱 동작은 정한 대로였고 테스트만 고쳤다.
 
 Husky 쪽 (먼저 할수록 막힌 일이 풀리는 순서)
 
 1. M2-A6 실기기 확인과 결정 2건 (백그라운드 구조, 지도 플러그인). 결정에 따라 D5와 M3 B4 지도 영역이 열리고, 권장안이 안 되면 네이티브·헤드리스 부분을 다시 만든다.
-2. 판정 시나리오 7개와 기대 결과 형식 (docs/scenarios/, 지금은 README.md만 있음). M3 B5·B6이 이것을 기다린다.
+2. 판정 시나리오 초안 7개와 기대 결과 형식 확인 (docs/scenarios/draft/, 2026-12-25 에이전트가 만든 초안). M3 B6이 이것을 기다린다.
 3. 맥미니 서버 확인 (M1 체크리스트, 응답 압축·보안 헤더).
 4. M3·M4·M6 실기기 체크리스트, 맥미니 Xcode 작업, Sentry 설정.
 5. M5 현장 주행 (관문 A), 그 뒤 실제 원고·사진 입력 (M6), M7 내부 배포.
@@ -35,7 +35,7 @@ Android 빌드 확인 (2026-12-25, 클라우드 컨테이너, Flutter 3.50.3): �
 | --- | --- | --- |
 | M1 서버·관리 웹 v0 | 코드 완료. 맥미니 설정·백업 복원 확인은 Husky | docs/tasks/macmini-server-checklist.md, M1-W6-checklist.md |
 | M2 기술 검증 | 코드 완료. 실기기 확인(A6)과 결정 2건(백그라운드 구조, 지도 플러그인)은 Husky | docs/tasks/M2-*.md |
-| M3 기본 앱 | B1~B4·B7 완료·검수 통과. B5·B6은 Husky 시나리오 대기 | docs/tasks/M3-basic-app.md |
+| M3 기본 앱 | B1~B4·B7 완료·검수 통과. B5 구현, 시나리오 초안 7개 통과. B6은 Husky의 초안 확인 대기 | docs/tasks/M3-basic-app.md |
 | M4 백그라운드 감지 | C1~C7 검수 통과. 실기기·맥미니 확인만 남음 | docs/tasks/M4-background.md, M4-checklist.md |
 | M5 현장 테스트 | 시작 전 (Husky 주행) | |
 | M6 완성도 | 원고 없이 되는 코드 진행 중 (아래) | docs/tasks/M6-polish.md, M6-checklist.md |
@@ -66,7 +66,7 @@ M6에서 에이전트가 할 코드 일은 D5(지도 플러그인 결정 뒤)뿐
 5. M6 체크리스트: M6-checklist.md (1 본문 재생, 2 크래시 리포트, 3 위치 로그 내보내기).
 6. 맥미니 Xcode 작업: app/README.md '맥미니 확인 목록' (iOS 빌드, time-sensitive entitlement 연결, flutter_tts·오디오 세션, SpeechAudioSession).
 7. Sentry: 계정·프로젝트, 'Prevent Storing of IP Addresses'·Data Scrubber 켜기, DSN은 빌드 명령에만 (app/README.md '크래시 리포트 (M6 D3)').
-8. 판정 시나리오 7개와 기대 결과 형식(docs/scenarios/, M3 B5·B6).
+8. 판정 시나리오 초안 7개와 기대 결과 형식 확인(docs/scenarios/draft/, M3 B6).
 9. 실제 코스 원고와 사진 (M6).
 
 ## 팀 운영 메모

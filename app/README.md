@@ -73,7 +73,8 @@ flutter test
 ### 로그 재생
 
 - `test/replay/scenario_replay_test.dart`가 `docs/scenarios/*.csv`(Husky 작성)를 찾아 판정 모듈에 넣고, 이벤트 표를 출력하며 `build/replay/<이름>.md`로도 남긴다. `docs/scenarios/` 폴더가 없으면 실패하고(경로 오류를 조용히 넘기지 않음), 폴더는 있는데 CSV가 0개면 'Husky 시나리오 없음'으로 건너뛴다.
-- `*.expected.md`는 사람이 쓴 문장이라 표와 나란히 놓고 사람이 대조한다. 기계가 확인하는 것은 expected.md 존재, '코스:' 줄의 도로 유형, 코스를 켜지 않은 시나리오의 이벤트 0개다.
+- `*.expected.md`의 `기대` 블록(표시 시각 범위·지점·종류·거리, 목적지 변경)과 자동으로 대조하고, 적지 않은 표시나 목적지 변경이 있어도 실패한다(M3 B5, `test/replay/expected.dart`). 블록이 없으면 실패한다. 사람이 쓴 문장은 대조하지 않는다. 형식: `docs/scenarios/draft/README.md`.
+- `docs/scenarios/draft/`는 Husky가 확인하기 전 초안이다. 같은 방법으로 돌리되 테스트 이름에 '초안'이 붙는다. 정답은 `docs/scenarios/`에 있는 것뿐이다.
 - 파일 하나를 재생해 표로 보기:
 
 ```

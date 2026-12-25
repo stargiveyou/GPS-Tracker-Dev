@@ -2,10 +2,10 @@
 //
 // - docs/scenarios 폴더 자체가 없으면 실패한다 (경로가 틀렸거나 저장소가 덜 받아진 것이라 조용히 넘기면 안 된다).
 // - 폴더는 있는데 CSV가 0개면 'Husky 시나리오 없음'으로 건너뛴다.
-// - <이름>.expected.md는 사람이 쓴 문장이라 기계가 모두 대조하지 않는다. 재생 결과 표를 출력하고
-//   build/replay/<이름>.md로도 남기니, 기대 결과와 나란히 놓고 사람이 대조한다.
-// - 기계가 확인하는 것: CSV를 읽을 수 있음, expected.md가 있음, '코스:' 줄의 도로 유형,
-//   코스를 켜지 않은 시나리오는 이벤트 0개.
+// - <이름>.expected.md의 ```기대 블록과 자동으로 대조한다 (M3 B5, expected.dart). 블록이 없으면 실패한다.
+//   사람이 쓴 문장은 대조하지 않는다. 재생 결과 표는 build/replay/<이름>.md로 남긴다.
+// - docs/scenarios/draft/*.csv는 Husky가 확인하기 전 초안이다. 같은 방법으로 돌리되 이름에 '초안'을 붙인다.
+//   초안만 있고 정답이 없으면 정답 쪽은 'Husky 시나리오 없음'으로 건너뛴다.
 // - 코스는 예제 코스(test/fixtures/hongseong_bundle.json)를 쓴다. 시나리오가 다른 코스를 쓰게 되면
 //   expected.md에 코스 bundle 파일을 적는 방법을 리더와 정한다.
 import 'dart:io';
@@ -16,6 +16,7 @@ import 'package:proximity_guide/judge/models.dart';
 import 'package:proximity_guide/judge/replay.dart';
 
 import '../judge/synth.dart' show rules, exampleCourse;
+import 'expected.dart';
 
 /// 기본은 ../docs/scenarios. 재생 틀 자체를 시험할 때만 SCENARIOS_DIR 환경 변수로 다른 폴더를 준다.
 final scenariosDir = Platform.environment['SCENARIOS_DIR'] ?? '../docs/scenarios';
@@ -53,18 +54,25 @@ void main() {
     });
     return;
   }
+  runScenarios(dir, label: '시나리오');
+  final draft = Directory('$scenariosDir/draft');
+  if (draft.existsSync()) runScenarios(draft, label: '초안 시나리오 (Husky 확인 전)', skipWhenEmpty: false);
+}
+
+void runScenarios(Directory dir, {required String label, bool skipWhenEmpty = true}) {
   final csvs = dir.listSync().whereType<File>().where((f) => f.path.endsWith('.csv')).toList()
     ..sort((a, b) => a.path.compareTo(b.path));
 
   if (csvs.isEmpty) {
+    if (!skipWhenEmpty) return;
     test('docs/scenarios 로그 재생', () {}, skip: 'Husky 시나리오 없음');
     return;
   }
 
   for (final csv in csvs) {
     final name = csv.uri.pathSegments.last.replaceAll(RegExp(r'\.csv$'), '');
-    test('시나리오 $name', () {
-      final expectedFile = File('$scenariosDir/$name.expected.md');
+    test('$label $name', () {
+      final expectedFile = File('${dir.path}/$name.expected.md');
       expect(expectedFile.existsSync(), isTrue,
           reason: '$name.expected.md가 없습니다. 시나리오는 csv와 expected.md 두 파일이다 (docs/scenarios/README.md).');
       final header = readHeader(name, expectedFile.readAsStringSync());
@@ -100,9 +108,9 @@ void main() {
         ..write(formatEventTable(events, course: course, includeDiagnostics: true));
       final out = File('build/replay/$name.md')..parent.createSync(recursive: true);
       out.writeAsStringSync(report.toString());
-      // ignore: avoid_print
-      print(report);
 
+      final diffs = compareExpected(parseExpected(expectedFile.readAsStringSync()), events, course);
+      expect(diffs, isEmpty, reason: '$name: 기대와 다름. 재생 결과는 ${out.path}\n${diffs.join('\n')}');
       if (header.courseOff) {
         expect(events, isEmpty, reason: '코스를 켜지 않은 시나리오는 이벤트가 0개여야 한다');
       }
