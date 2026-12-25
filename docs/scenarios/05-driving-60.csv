@@ -1,4 +1,4 @@
-# 초안 (Husky 확인 전). tools/make-scenario-drafts.mjs가 만든 합성 경로
+# 2026-12-25 Husky 확정. 합성 경로 (1초 간격, 정확도 5m)
 t,lat,lng,accuracy,speed,heading
 0,36.514953,126.586870,5,0,
 1,36.514953,126.587056,5,16.66,90

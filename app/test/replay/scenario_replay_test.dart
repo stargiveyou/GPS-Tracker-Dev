@@ -1,11 +1,10 @@
 // 로그 재생 테스트: docs/scenarios/*.csv (Husky 작성)를 판정 모듈에 넣어 돌린다.
 //
 // - docs/scenarios 폴더 자체가 없으면 실패한다 (경로가 틀렸거나 저장소가 덜 받아진 것이라 조용히 넘기면 안 된다).
-// - 폴더는 있는데 CSV가 0개면 'Husky 시나리오 없음'으로 건너뛴다.
+// - 확정된 시나리오 7개(2026-12-25) 가운데 하나라도 없으면 실패한다.
 // - <이름>.expected.md의 ```기대 블록과 자동으로 대조한다 (M3 B5, expected.dart). 블록이 없으면 실패한다.
 //   사람이 쓴 문장은 대조하지 않는다. 재생 결과 표는 build/replay/<이름>.md로 남긴다.
 // - docs/scenarios/draft/*.csv는 Husky가 확인하기 전 초안이다. 같은 방법으로 돌리되 이름에 '초안'을 붙인다.
-//   초안만 있고 정답이 없으면 정답 쪽은 'Husky 시나리오 없음'으로 건너뛴다.
 // - 코스는 예제 코스(test/fixtures/hongseong_bundle.json)를 쓴다. 시나리오가 다른 코스를 쓰게 되면
 //   expected.md에 코스 bundle 파일을 적는 방법을 리더와 정한다.
 import 'dart:io';
@@ -53,6 +52,12 @@ void main() {
           'app/ 에서 flutter test를 실행했는지, docs/scenarios/ 가 저장소에 있는지 확인하세요.');
     });
     return;
+  }
+  if (Platform.environment['SCENARIOS_DIR'] == null) {
+    test('확정된 시나리오 7개가 모두 있다', () {
+      const confirmed = ['01-in-order', '02-out-of-order', '03-cluster', '04-boundary-wait', '05-driving-60', '06-signal-gap', '07-course-off'];
+      expect([for (final n in confirmed) if (!File('${dir.path}/$n.csv').existsSync()) n], isEmpty);
+    });
   }
   runScenarios(dir, label: '시나리오');
   final draft = Directory('$scenariosDir/draft');

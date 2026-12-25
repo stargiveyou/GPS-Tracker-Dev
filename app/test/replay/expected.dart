@@ -1,4 +1,4 @@
-// 시나리오 expected.md의 ```기대 블록 읽기와 대조 (M3 B5). 형식: docs/scenarios/draft/README.md.
+// 시나리오 expected.md의 ```기대 블록 읽기와 대조 (M3 B5). 형식: docs/scenarios/README.md.
 import 'package:proximity_guide/judge/models.dart';
 
 class ExpectedShow {
