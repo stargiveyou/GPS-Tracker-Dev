@@ -153,7 +153,16 @@ const scenarios = [
   },
 ];
 
-mkdirSync(out, { recursive: true });
+// 에뮬레이터에서 재생할 GPX. 06은 빈 구간을 재생기가 채울 수 있어, 07은 02와 같은 길이라 만들지 않는다.
+const gpxNames = ['01', '02', '03', '04', '05'];
+const gpx = (name, rows) => ['<?xml version="1.0" encoding="UTF-8"?>',
+  '<gpx version="1.1" creator="make-scenario-drafts" xmlns="http://www.topografix.com/GPX/1/1">',
+  `<trk><name>${name}</name><trkseg>`,
+  ...rows.map((r) => `<trkpt lat="${r.lat.toFixed(6)}" lon="${r.lng.toFixed(6)}"><ele>0</ele><time>${
+    new Date(Date.UTC(2026, 0, 1) + r.t * 1000).toISOString().replace('.000', '')}</time></trkpt>`),
+  '</trkseg></trk>', '</gpx>', ''].join('\n');
+
+mkdirSync(join(out, 'gpx'), { recursive: true });
 for (const s of scenarios) {
   const { rows } = s.path();
   const { shows, dests } = s.off ? { shows: [], dests: [] } : derive(rows);
@@ -173,6 +182,7 @@ for (const s of scenarios) {
   const csv = ['# 초안 (Husky 확인 전). tools/make-scenario-drafts.mjs가 만든 합성 경로', 't,lat,lng,accuracy,speed,heading',
     ...rows.map((r) => [r.t, r.lat.toFixed(6), r.lng.toFixed(6), r.acc, r.speed, r.heading ?? ''].join(','))];
   writeFileSync(join(out, `${s.name}.csv`), csv.join('\n') + '\n');
+  if (gpxNames.includes(s.name.slice(0, 2))) writeFileSync(join(out, 'gpx', `${s.name}.gpx`), gpx(s.name, rows));
   writeFileSync(join(out, `${s.name}.expected.md`), [
     `코스: ${s.off ? '켜지 않음' : `예제 코스 (${course.road_profile})`}`,
     '상태: 초안 (Husky 확인 전)',
