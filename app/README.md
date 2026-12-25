@@ -106,6 +106,7 @@ lib/
     tour_zone.dart        투어 구역 계산 (지점 범위 중앙, 가장 먼 지점 + tour_zone_margin_m)
     notifications.dart    flutter_local_notifications (헤드업 채널, iOS time-sensitive, 탭 → 지점 페이지)
     wake_log.dart         깨우기 기록 (디버그 빌드 전용, 좌표 없음)
+    wake_log_csv.dart     깨우기 기록 → CSV (M6 D4, 순수 함수)
     speech.dart           음성(TTS): 근접 안내 줄(SpeechQueue), flutter_tts 엔진, 오디오 포커스 채널 (M4, M6 D1)
   crash/                  크래시 리포트 (M6 D3, 순수 Dart Sentry)
     crash_reporting.dart  엔진마다 init, 옵션, 잡히지 않은 오류 훅, 시험 오류
@@ -120,6 +121,7 @@ lib/
     replay.dart           CSV 읽기, 재생 표
   ui/                     코스 목록, 코스 상세, 지점 페이지, 권한 화면·경고, 배터리 안내(자리), 디버그
     body_reader.dart      설명 본문 재생 버튼과 재생 상태 (M6 D1)
+    wake_log_export.dart  깨우기 기록 CSV를 공유 시트로, 임시 파일 정리 (M6 D4, 디버그 빌드 전용)
     speech_text.dart      마크다운 본문 → 읽을 글, 덩어리 나누기 (M6 D1)
 tool/                     sync_rules.dart, replay.dart
 test/
@@ -139,7 +141,21 @@ test/
 - 크래시 리포트(M6 D3)는 기기에 남기지 않는다 (순수 Dart SDK, 디스크 캐시 없음, 보내지 못하면 버린다).
 - 사진 파일은 이 저장소가 아니라 앱 캐시 폴더(`getApplicationCacheDirectory()/media`)에 둔다. bundle 내용(공개 사진)의 사본이고 위치와 상관없다.
 
-디버그 빌드 예외: 깨우기 기록 `debug_wake_log`(시각, 원인, 정확도, 속도, 구역 중심까지 거리, 판정 이벤트 종류, 최근 300개). 좌표는 없다. `debugWakeLog()`가 `kDebugMode`(컴파일 상수)일 때만 기록 객체를 만들어 릴리스 빌드에는 코드 경로가 없다. 투어 구역 좌표는 저장하지 않는다(OS 지오펜스·영역에만 있고, 필요하면 bundle에서 다시 계산한다).
+디버그 빌드 예외: 깨우기 기록 `debug_wake_log`(시각, 원인, 정확도, 속도, 구역 중심까지 거리, 판정 이벤트 종류, 지점 이벤트의 지점 번호와 그 지점까지 거리(Husky 승인 2026-12-14), 최근 300개 = `DebugLogPolicy.wakeLogMaxEntries`). 좌표는 없다. `debugWakeLog()`가 `kDebugMode`(컴파일 상수)일 때만 기록 객체를 만들어 릴리스 빌드에는 코드 경로가 없다. 투어 구역 좌표는 저장하지 않는다(OS 지오펜스·영역에만 있고, 필요하면 bundle에서 다시 계산한다).
+
+### 깨우기 기록 CSV 내보내기 (M6 D4, 디버그 빌드 전용)
+
+디버그 화면 '깨우기 기록'의 'CSV로 내보내기'가 공유 시트를 연다. 좌표는 없고 서버로 보내지 않는다. 릴리스 빌드에는 버튼도 기록도 없다(`kDebugMode`).
+
+열 순서: `time,cause,accuracy_m,speed_kmh,zone_distance_m,precise,events,spot_event,spot_codes,spot_distance_m,note`
+
+- 오래된 기록부터. 한 기록에 지점 이벤트가 여럿이면 지점 이벤트마다 한 줄(앞 열과 note는 되풀이), 없으면 지점 열이 빈 한 줄.
+- `time`: 기기 현지 시각 ISO 8601, 초까지, UTC 차이 포함 (`2026-12-24T10:05:30+09:00`).
+- `accuracy_m`·`speed_kmh`는 소수 1자리, 거리는 정수 m. 모르면 빈 칸. `events`는 `; `로, 묶음의 `spot_codes`는 `/`로 잇는다(거리는 첫 번째 지점까지).
+- 이스케이프는 RFC 4180, 줄 끝 CRLF, UTF-8 BOM 있음(한국어 Excel이 글자를 깨지 않게). Excel에서 바로 열면 지점 번호 `6-2`가 날짜로 바뀔 수 있으니 '데이터 > 텍스트/CSV에서'로 가져오고 `spot_codes` 열을 텍스트로 둔다.
+- 임시 파일: 앱 임시 폴더 `wake_log_export/`에 만들고 공유가 끝나면 지운다. Android는 share_plus가 `share_plus/`에 사본을 하나 더 만든다. 받는 앱이 늦게 읽을 수 있어 바로 지우지 않고 다음 내보내기, 디버그 화면 열기, 앱 시작(디버그 빌드) 때 지운다.
+- 동시 쓰기: 화면과 헤드리스 isolate가 같은 키에 쓰므로 `IsolateNameServer` 이름을 잠금으로 쓴다(`wake_log.dart` 머리 주석). 잠금을 쥔 엔진이 죽으면 1초 뒤 가져오고, 그때만 기록이 겹쳐 하나가 빠질 수 있다.
+- `share_plus`는 화면 엔진에서만 쓴다. 헤드리스 등록은 필요 없다.
 
 ## 백그라운드 실행 (A3)
 
@@ -166,7 +182,7 @@ test/
 
 ### 헤드리스 엔진 플러그인
 
-헤드리스 엔진(판정 `backgroundMain`, Android 부팅 `bootMain`·디버그 기록 `recordWakeMain`. 엔진은 `HeadlessTask`)은 자동 등록을 끄고 아래 플러그인만 직접 등록한다. 화면용 플러그인(카카오맵 플랫폼 뷰, 카카오 SDK, url_launcher, package_info_plus, path_provider)이 화면 없는 엔진에 붙지 않게 하려는 것이다. 화면 엔진은 지금처럼 GeneratedPluginRegistrant를 쓴다.
+헤드리스 엔진(판정 `backgroundMain`, Android 부팅 `bootMain`·디버그 기록 `recordWakeMain`. 엔진은 `HeadlessTask`)은 자동 등록을 끄고 아래 플러그인만 직접 등록한다. 화면용 플러그인(카카오맵 플랫폼 뷰, 카카오 SDK, url_launcher, package_info_plus, path_provider, share_plus)이 화면 없는 엔진에 붙지 않게 하려는 것이다. 화면 엔진은 지금처럼 GeneratedPluginRegistrant를 쓴다.
 
 | 플러그인 | 쓰는 곳 | Android 판정 | Android 부팅 | iOS 판정 |
 | --- | --- | --- | --- | --- |

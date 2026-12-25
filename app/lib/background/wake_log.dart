@@ -93,8 +93,8 @@ class WakeLogEntry {
         'at': at.millisecondsSinceEpoch,
         'cause': cause.wire,
         if (accuracyM != null && accuracyM!.isFinite) 'acc': _round1(accuracyM!),
-        if (speedMps != null) 'spd': _round1(speedMps!),
-        if (zoneDistanceM != null) 'dist': zoneDistanceM!.round(),
+        if (speedMps != null && speedMps!.isFinite) 'spd': _round1(speedMps!),
+        if (zoneDistanceM != null && zoneDistanceM!.isFinite) 'dist': zoneDistanceM!.round(),
         if (precise != null) 'precise': precise,
         if (events.isNotEmpty) 'ev': events,
         if (spots.isNotEmpty) 'sp': [for (final s in spots) s.toJson()],
@@ -186,14 +186,14 @@ class WakeLog {
   Future<void> _locked(Future<void> Function() body) async {
     final token = ReceivePort();
     try {
-      var deadline = DateTime.now().add(_lockTimeout);
+      final waited = Stopwatch()..start(); // 기기 시계가 바뀌어도 상한이 그대로다
       while (!_ports.register(token.sendPort, lockName)) {
-        if (DateTime.now().isAfter(deadline)) {
+        if (waited.elapsed > _lockTimeout) {
           // 잠금을 쥔 엔진이 지워져 이름이 남았다고 본다. 가져온다.
           lockSteals++;
           _ports.remove(lockName);
           if (_ports.register(token.sendPort, lockName)) break;
-          deadline = DateTime.now().add(_lockTimeout); // 그 사이 다른 쪽이 가져갔다. 다시 기다린다.
+          waited.reset(); // 그 사이 다른 쪽이 가져갔다. 다시 기다린다.
         }
         await Future<void>.delayed(_lockRetry);
       }

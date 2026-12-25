@@ -23,6 +23,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show PlatformException;
 
+import '../config/debug_log_policy.dart';
 import '../data/bundle.dart';
 import '../data/local_store.dart';
 import '../judge/from_bundle.dart';
@@ -155,7 +156,7 @@ class BackgroundRunner {
           _zoneFromOs = true;
         }
         _loggedFirstLocation = false;
-        await wakeLog?.add(WakeLogEntry(at: _now(), cause: cause, note: _zone == null ? 'zone_unknown' : null));
+        await _addLog(WakeLogEntry(at: _now(), cause: cause, note: _zone == null ? 'zone_unknown' : null));
         switch (cause) {
           // OS가 구역 이탈을 알렸다. 마지막 정확한 위치가 구역 안이라고 본 경우만 무시한다.
           case WakeCause.geofenceExit when _lastInside != true:
@@ -213,12 +214,13 @@ class BackgroundRunner {
     _lastEvents = events;
     final dist = _zone?.distanceM(s.lat, s.lng);
     final stopNote = _checkZoneExit(s, dist);
+    // 중지 요청 뒤에는 엔진이 바로 없어질 수 있어, 기록을 먼저 남긴다 (쓰는 중에 없어지면 잠금이 남는다).
+    await _logLocation(s, dist, events, stopNote);
     if (stopNote != null) {
       await _requestStop(stopNote);
     } else {
       _sendDebugFrame();
     }
-    await _logLocation(s, dist, events, stopNote);
   }
 
   /// 지점 하나(묶음은 대표 하나)를 보여 주고, 필요하면 음성으로 읽는다.
@@ -331,13 +333,22 @@ class BackgroundRunner {
     // 읽던 음성을 멈춰 오디오 포커스(Android)·세션(iOS)을 돌려준다. 위치 서비스를 멈추면 엔진이 바로 없어진다.
     // 던지지 않고 시간 제한 안에 돌아온다 (SpeechPolicy.stopTimeout).
     await speech.stop();
+    // 중지 요청 전에 남긴다 (요청 뒤에는 엔진이 바로 없어질 수 있다).
+    if (cause != null) await _addLog(WakeLogEntry(at: _now(), cause: cause, note: 'stop_requested:$note'));
     await host.stopLocationService();
-    if (cause != null) await wakeLog?.add(WakeLogEntry(at: _now(), cause: cause, note: 'stop_requested:$note'));
+  }
+
+  /// 디버그 기록 한 줄. 기록 실패나 멈춤이 판정과 중지 요청을 막지 않게 한다.
+  Future<void> _addLog(WakeLogEntry e) async {
+    try {
+      await wakeLog?.add(e).timeout(DebugLogPolicy.wakeLogAddTimeout);
+    } on Object {
+      // 남기지 않는다 (예외 문구에 값이 섞일 수 있다).
+    }
   }
 
   Future<void> _logLocation(LocationSample s, double? dist, List<JudgeEvent> events, String? stopNote) async {
-    final log = wakeLog;
-    if (log == null) return;
+    if (wakeLog == null) return;
     final interesting = [
       for (final e in events)
         if (!e.isDiagnostic || e is ZoneStateChanged || e is SignalGap) _eventName(e),
@@ -347,7 +358,7 @@ class BackgroundRunner {
     _loggedFirstLocation = true;
     _lastLoggedT = s.t;
     final logged = interesting.isEmpty ? events : [for (final e in events) if (!e.isDiagnostic || e is ZoneStateChanged || e is SignalGap) e];
-    await log.add(WakeLogEntry(
+    await _addLog(WakeLogEntry(
       at: _now(),
       cause: WakeCause.location,
       accuracyM: s.accuracyM,

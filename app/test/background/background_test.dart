@@ -331,10 +331,22 @@ void main() {
       final raw = h.kv.values[WakeLog.debugKey]!;
       final list = jsonDecode(raw) as List;
       expect(list, isNotEmpty);
-      const allowedFields = {'at', 'cause', 'acc', 'spd', 'dist', 'precise', 'ev', 'note'};
+      const allowedFields = {'at', 'cause', 'acc', 'spd', 'dist', 'precise', 'ev', 'sp', 'note'};
+      const allowedSpotFields = {'e', 'c', 'd'};
+      final codes = {for (final s in exampleCourse.spots) s.code};
+      var spotEvents = 0;
       for (final e in list) {
         expect(allowedFields.containsAll((e as Map).keys), isTrue, reason: '$e');
+        for (final sp in (e['sp'] as List? ?? const [])) {
+          spotEvents++;
+          expect(allowedSpotFields.containsAll((sp as Map).keys), isTrue, reason: '$sp');
+          expect(codes.containsAll((sp['c'] as List).cast<String>()), isTrue, reason: '지점 번호만: $sp');
+          expect(sp['d'], anyOf(isNull, isA<int>()), reason: '거리는 정수 m: $sp');
+        }
       }
+      expect(spotEvents, greaterThan(0));
+      // 좌표처럼 보이는 소수(2자리 이상)가 어디에도 없다. acc·spd는 소수 1자리다.
+      expect(RegExp(r'\d\.\d{2,}').hasMatch(raw), isFalse, reason: raw);
       expect(raw.contains('lat'), isFalse);
       expect(raw.contains('lng'), isFalse);
       // 위경도 값(소수 넷째 자리까지)이 어떤 형태로도 들어가지 않는다. 구역 중심도 마찬가지.

@@ -72,7 +72,7 @@ String wakeLogToCsv(List<WakeLogEntry> entries) {
       }
     }
   }
-  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  return rows.map((r) => '${r.map(csvCell).join(',')}\r\n').join();
 }
 
 /// 파일에 쓸 바이트 (UTF-8 BOM + CSV).

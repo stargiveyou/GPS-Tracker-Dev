@@ -7,7 +7,7 @@
 // 문자열 규칙 (차례대로):
 //   1. 지도·내비 URL(kakaomap://, kakaonavi…://, geo:, map.kakao.com 등): 쿼리(카카오내비는 인코딩한 JSON 목적지)와
 //      map.kakao.com의 경로를 통째로 지운다. 그다음 퍼센트 인코딩(%XX, UTF-8)을 [CrashPolicy.maxPercentDecodePasses]번까지
-//      풀고(이중 인코딩 포함, 잘못된 바이트는 대체 문자) URL 규칙을 한 번 더 적용한다 (검수 권고 1: %22126.121212,
+//      풀고(이중 인코딩 포함, 잘못된 바이트는 대체 문자, 상한보다 깊으면 남은 %XX를 <enc>로) URL 규칙을 한 번 더 적용한다 (검수 권고 1: %22126.121212,
 //      %2036.131311처럼 숫자 바로 앞의 %XX 때문에 좌표를 못 보던 문제). 풀기는 실패하지 않는다.
 //   2. 숫자 쌍: 소수점 아래 [CrashPolicy.coordPairMinFractionDigits]자리 이상인 두 수가 , / ; 공백으로 이어지고 둘 다
 //      절댓값 [CrashPolicy.coordMaxAbs] 이하 → <coords> (검수 권고 4: 36.52,126.60).
@@ -34,23 +34,28 @@ import '../config/crash_policy.dart';
 const redacted = '<redacted>';
 const redactedCoords = '<coords>';
 const redactedNumber = '<num>';
+const redactedEncoding = '<enc>';
 
 final _frac = CrashPolicy.coordMinFractionDigits;
 final _decimal = '-?\\d{1,3}\\.\\d{$_frac,}';
 final _pairDecimal = '-?\\d{1,3}\\.\\d{${CrashPolicy.coordPairMinFractionDigits},}';
 final _pct = RegExp(r'(?:%[0-9A-Fa-f]{2})+');
 
+/// 상한까지 풀고도 남은 인코딩 (%2522처럼 겹친 것까지 통째로). 바로 뒤 숫자가 좌표로 보이게 [redactedEncoding]으로 바꾼다.
+final _pctLeft = RegExp(r'%(?:25)*[0-9A-Fa-f]{2}');
+
 final _mapUrl = RegExp(
   r'''(?:\b(?:kakaomap|kakaonavi[\w-]*|comgooglemaps|nmap|tmap)://[^\s"'<>]*)|(?:\bgeo:[^\s"'<>]*)|(?:\bhttps?://(?:m\.)?map\.kakao\.com[^\s"'<>]*)''',
   caseSensitive: false,
 );
-final _pair = RegExp('(?<![\\d.])($_pairDecimal)(?:\\s*[,/;]\\s*|\\s+)($_pairDecimal)(?![\\d])');
+// 숫자나 '숫자.' 바로 뒤(버전 1.0.0의 가운데)만 빼고 본다. 점만 앞에 있으면(...36.601234) 좌표로 본다.
+final _pair = RegExp('(?<!\\d)(?<!\\d\\.)($_pairDecimal)(?:\\s*[,/;]\\s*|\\s+)($_pairDecimal)(?![\\d])');
 final _keyValue = RegExp(
   r'''\b(lat|lng|lon|long|latitude|longitude)\b(["']?\s*[:=]\s*["']?)(-?\d+(?:\.\d+)?)''',
   caseSensitive: false,
 );
 final _xyValue = RegExp('\\b([xy])\\b(["\']?\\s*[:=]\\s*["\']?)($_decimal)(?![\\d])', caseSensitive: false);
-final _lone = RegExp('(?<![\\d.])($_decimal)(?![\\d])');
+final _lone = RegExp('(?<!\\d)(?<!\\d\\.)($_decimal)(?![\\d])');
 final _isoTime = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$');
 
 /// SDK가 double로 읽는 구조 필드 (부모 키 → 키). 머리 주석 JSON 규칙.
@@ -94,10 +99,11 @@ String percentDecode(String s) {
   var out = s;
   for (var i = 0; i < CrashPolicy.maxPercentDecodePasses; i++) {
     final next = _percentDecodeOnce(out);
-    if (next == out) break;
+    if (next == out) return out;
     out = next;
   }
-  return out;
+  // 한 번 더 풀어도 바뀌지 않으면 다 푼 것이다. 아니면 상한보다 깊게 겹친 인코딩이라 남은 것을 지운다.
+  return _percentDecodeOnce(out) == out ? out : out.replaceAll(_pctLeft, redactedEncoding);
 }
 
 /// 문자열에서 좌표로 보이는 값을 지운다 (머리 주석 규칙 1~4).

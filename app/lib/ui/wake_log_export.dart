@@ -53,12 +53,21 @@ Future<int> cleanupWakeLogExports(Directory temp) async {
   return n;
 }
 
+/// 디버그 화면을 열 때·앱 시작 때 부르는 정리. 임시 폴더를 못 얻어도 던지지 않는다.
+Future<void> cleanupWakeLogExportsInTemp({Future<Directory> Function() tempDir = appTempDir}) async {
+  try {
+    await cleanupWakeLogExports(await tempDir());
+  } on Object {
+    // 다음 번에 다시 지운다.
+  }
+}
+
 String _stamp(DateTime t) {
   String two(int v) => v.toString().padLeft(2, '0');
   return '${t.year}${two(t.month)}${two(t.day)}_${two(t.hour)}${two(t.minute)}${two(t.second)}';
 }
 
-/// 기록을 CSV로 만들어 공유 시트로 보낸다. 보낸 줄 수(머리 줄 빼고 기록 수)를 돌려준다.
+/// 기록을 CSV로 만들어 공유 시트로 보낸다. 기록 수를 돌려준다 (사용자가 공유를 닫았는지는 보지 않는다).
 /// 임시 파일은 [share]가 돌아오면 지운다.
 Future<int> exportWakeLog({
   required WakeLog log,

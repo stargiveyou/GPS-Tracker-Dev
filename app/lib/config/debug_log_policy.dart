@@ -13,6 +13,9 @@ class DebugLogPolicy {
   /// 잠금을 다시 시도하는 간격.
   static const wakeLogLockRetry = Duration(milliseconds: 10);
 
+  /// 기록 한 줄을 기다리는 상한 (잠금 대기보다 길게). 저장이 멈춰도 판정과 중지 요청은 이어 간다.
+  static const wakeLogAddTimeout = Duration(seconds: 2);
+
   /// 내보내기 임시 파일 이름 앞부분과 확장자 (앱 임시 폴더). 공유가 끝나면 지운다.
   static const exportFilePrefix = 'wake_log_';
   static const exportFileExt = '.csv';

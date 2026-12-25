@@ -119,6 +119,20 @@ void main() {
       expect(scrubText('v=%25252236.131311%252522'), 'v="<num>"');
     });
 
+    test('상한보다 깊게 겹친 인코딩도 숫자가 남지 않는다', () {
+      for (var depth = 4; depth <= 7; depth++) {
+        final out = scrubText('v=%${'25' * (depth - 1)}2236.131311');
+        expect(out, isNot(contains('131311')), reason: '$depth겹');
+      }
+    });
+
+    test('숫자 바로 앞이 점이어도 지우고, 버전은 그대로', () {
+      expect(scrubText('...36.601234'), '...<num>');
+      expect(scrubText('a.36.601234'), 'a.<num>');
+      expect(scrubText('..36.52,126.60'), '..<coords>');
+      expect(scrubText('v1.0.123 10.9.1234'), 'v1.0.123 10.9.1234');
+    });
+
     test('잘못된 바이트와 홀로 있는 %가 있어도 거른다 (풀기는 실패하지 않는다)', () {
       final out = scrubText('100% done %FF%2236.131311%22 50%');
       expect(out, isNot(contains('131311')));

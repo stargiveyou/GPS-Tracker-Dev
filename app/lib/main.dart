@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -28,6 +29,7 @@ import 'ui/debug_overlay.dart';
 import 'ui/permission_screen.dart';
 import 'ui/spot_presenter.dart';
 import 'ui/update_screen.dart';
+import 'ui/wake_log_export.dart';
 
 /// 헤드리스 진입점. 네이티브는 background_main.dart의 함수를 libraryURI로 부르지만, 이 import가 있어야
 /// 라이브러리가 AOT 빌드에 들어간다. 참조를 하나 남겨 import가 지워지지 않게 한다.
@@ -47,6 +49,8 @@ Future<void> main() async {
     CrashRole.ui,
     release: CrashBuildConfig.release.isNotEmpty ? null : 'proximity_guide@${info.version}+${info.buildNumber}',
   );
+  // 앞 실행에서 남은 깨우기 기록 CSV 임시 파일을 지운다 (M6 D4, 디버그 빌드 전용. 릴리스에는 내보내기가 없다).
+  if (kDebugMode && _isMobile) unawaited(cleanupWakeLogExportsInTemp());
   final store = LocalStore(SharedPrefsStore());
   final notifier = _isMobile ? LocalSpotNotifier() : null;
   final kakaoReady = _isMobile && await _initKakao();
