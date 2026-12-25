@@ -9,11 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:proximity_guide/app_state.dart';
 import 'package:proximity_guide/background/background_runner.dart';
 import 'package:proximity_guide/background/channels.dart';
+import 'package:proximity_guide/background/tour_zone.dart';
 import 'package:proximity_guide/background/ui_bridge.dart';
 import 'package:proximity_guide/background/wake_log.dart';
 import 'package:proximity_guide/background/wake_log_csv.dart';
 import 'package:proximity_guide/config/debug_log_policy.dart';
 import 'package:proximity_guide/data/local_store.dart';
+import 'package:proximity_guide/judge/models.dart';
 import 'package:proximity_guide/ui/wake_log_export.dart';
 import 'package:proximity_guide/ui/wake_log_section.dart';
 
@@ -193,6 +195,22 @@ void main() {
       });
       await h.wake(WakeCause.geofenceExit);
       expect(atStop, contains('stop_requested:os_exit'));
+    });
+
+    test('위치로 구역 이탈을 판단해도 중지 요청 전에 기록을 남긴다', () async {
+      final h = Harness();
+      await h.setUp();
+      String? atStop;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'stopLocationService') atStop = h.kv.values[WakeLog.debugKey];
+        return null;
+      });
+      final zone = tourZoneForCourse(exampleCourse, rules)!;
+      await h.wake(WakeCause.geofenceEnter, zone: zone);
+      LocationSample sample(double t, double lat) =>
+          LocationSample(t: t, lat: lat, lng: zone.lng, accuracyM: 5, speedMps: 10, precise: true);
+      await h.feed([sample(1000, zone.lat), sample(1001, zone.lat + 1)]);
+      expect(atStop, contains('stop_requested:zone_exit'));
     });
 
     test('기록이 실패해도 구역 이탈 중지는 한다', () async {

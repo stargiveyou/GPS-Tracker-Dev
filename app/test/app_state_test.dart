@@ -5,6 +5,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -599,12 +600,17 @@ void main() {
       final state = await stateWith(media);
       await state.enableCourse('course-hongseong');
       final first = state.mediaPrefetch!;
-      await waitFor(() => fetched.isNotEmpty);
+      // 동시에 받는 것이 모두 요청을 낸 뒤에 바꾼다. 하나만 보고 바꾸면 멈추기 전에 시작한 받기의 요청이
+      // 늦게 나와 '멈춘 뒤 새로 받은 것'으로 세어진다 (시작한 것은 끝까지 가는 것이 정한 동작).
+      await waitFor(() => fetched.length == SyncPolicy.mediaPrefetchConcurrency);
+      expect(first.queued, greaterThan(SyncPolicy.mediaPrefetchConcurrency), reason: '멈출 남은 것이 있어야 한다');
 
+      final firstCount = fetched.length;
       await state.enableCourse('course-copy'); // sync 없음: 끄지 않고 바로 바꾼다
       expect(first.cancelled, isTrue);
       final second = state.mediaPrefetch!;
       expect(second.paths.toSet(), mediaPathsOf([state.bundle!.group('course-copy')!]));
+      await waitFor(() => fetched.length == firstCount + math.min(SyncPolicy.mediaPrefetchConcurrency, second.paths.length));
 
       await state.disableCourse();
       expect(second.cancelled, isTrue);

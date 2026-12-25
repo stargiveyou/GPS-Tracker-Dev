@@ -20,7 +20,7 @@
 | D1 | 설명 본문 재생 버튼(P1 음성 안내 나머지): 지점 설명 카드·다시 보기 페이지에서 본문을 TTS로 듣기 | app-dev | 완료 (재검수 통과 2026-12-23, test 458). 반려 R1(iOS 세션) 수정, 권고 1·2·4 반영. 실기기: docs/tasks/M6-checklist.md 1장 |
 | D2 | 사진 크기 점검: 서버가 다시 만든 JPEG도 목표 크기 이하가 되게. 대표 사진 포함 | web-dev | 완료 (검수 통과 2026-12-17, 품질 80→50 뒤 긴 변 ×0.8, 최소 800px, 최대 8회). 후속 5건(sendJson Content-Length, IMAGE_QUALITY·IMAGE_MAX_EDGE 시작 검사, 투명 배경 흰색, 해상도 초과 문구, 21장 넘는 업로드 경고) 검수 통과 2026-12-17. 작은 후속(깨진 사진 400, URL 파싱 try 안으로) 완료, 리더 확인(server-win 58/58, skipped 0) 2026-12-17. 남김: 라우터 decodeURIComponent의 깨진 퍼센트 인코딩은 500(관리자 경로, 영향 작음) |
 | D3 | 크래시 리포트(기술 보완 18): Sentry, 좌표 없이 수집 | app-dev | 완료 (검수 통과 2026-12-24, 순수 Dart sentry 10.9.0, test 495). 후속(거르기 보강: 퍼센트 인코딩, JSON 소수, 2자리 쌍, 우회 경로 소스 검사) 완료, 검수 통과 2026-12-25. 남긴 한계는 아래 'D3 후속·D4 검수'. 실기기: M6-checklist.md 2장 (Husky 결정 2026-12-14: Sentry) |
-| D4 | 위치 로그 내보내기(P1, 개발·현장 테스트용): 좌표 없이 디버그 기록을 CSV로 | app-dev | 완료 (검수 통과 2026-12-25, test 531). apk 빌드와 실기기는 미확인: M6-checklist.md 3장. Husky 결정 2026-12-14: 좌표 없이 |
+| D4 | 위치 로그 내보내기(P1, 개발·현장 테스트용): 좌표 없이 디버그 기록을 CSV로 | app-dev | 완료 (검수 통과 2026-12-25, test 532). apk 빌드와 실기기는 미확인: M6-checklist.md 3장. Husky 결정 2026-12-14: 좌표 없이 |
 | D5 | 지도 화면(P1) | app-dev | 지도 플러그인 결정(M2-A6) 대기 |
 | D6 | ngrok 월 한도 계산: 사진 크기·장수, 묶음 크기, 버전 확인 횟수로 한 달 사용량 추정 | 리더 | 초안 완료 (아래 'D6 계산'), D2 실측 크기로 다시 확인 |
 | D2b | nginx 응답 압축(gzip): bundle JSON과 관리자 웹 JS·CSS. server-win 웹 앞단도 같게 | web-dev | 완료 (검수 통과 2026-12-17, nginx·server-win 웹 앞단, If-None-Match의 W/ 떼기, 맥미니 확인은 macmini-server-checklist.md 6-1). 작은 후속(gps.conf 주석, /assets·/media 보안 헤더, web.mjs pipeline·hop-by-hop 헤더) 완료, 리더 확인 2026-12-17, 맥미니 확인은 체크리스트 6-2 |
