@@ -69,5 +69,11 @@ List<String> compareExpected(ExpectedBlock want, List<JudgeEvent> events, JudgeC
   if (dests.join(', ') != want.destinations.join(', ')) {
     diffs.add('목적지 변경이 다름: 기대 [${want.destinations.join(', ')}], 실제 [${dests.join(', ')}]');
   }
+  // 목적지는 그 목적지 지점을 표시하는 순간에만 바뀐다 (contracts/rules.md).
+  for (final e in events.whereType<DestinationChanged>()) {
+    if (!shows.any((s) => s.t == e.t && s.spotIds.contains(e.fromSpotId))) {
+      diffs.add('목적지 ${code(e.fromSpotId)}을(를) 표시하지 않은 때(t ${e.t}) 목적지가 ${code(e.toSpotId)}(으)로 바뀜');
+    }
+  }
   return diffs;
 }

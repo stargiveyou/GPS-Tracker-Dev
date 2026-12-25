@@ -68,7 +68,7 @@ Future<void> main() async {
         ? RouteGuide(
             navi: KakaoSdkNaviPort(available: kakaoReady),
             urls: const UrlLauncherPort(),
-            onError: (e) => debugPrint('카카오내비 열기 실패, 카카오맵으로 대체: $e'),
+            onError: (e) => debugPrint('카카오내비 열기 실패, 카카오맵으로 대체: ${e.runtimeType}'),
           )
         : null,
     // 카카오 키가 없거나 초기화에 실패하면 null → 간략 지도.

@@ -22,7 +22,7 @@ final scenariosDir = Platform.environment['SCENARIOS_DIR'] ?? '../docs/scenarios
 
 class ExpectedHeader {
   ExpectedHeader({required this.courseLine, required this.profile, required this.courseOff});
-  final String? courseLine;
+  final String courseLine;
   final String? profile;
   final bool courseOff;
 }
@@ -36,11 +36,13 @@ ExpectedHeader readHeader(String name, String md) {
       break;
     }
   }
-  String? profile;
-  final m = RegExp(r'\((city|national|highway)\)').firstMatch(courseLine ?? '');
-  if (m != null) profile = m.group(1);
-  final off = name.contains('course-off') ||
-      (courseLine != null && (courseLine.contains('켜지 않') || courseLine == '없음'));
+  if (courseLine == null) throw FormatException("$name: '코스:' 줄이 없다");
+  final off = courseLine.contains('켜지 않');
+  final profile = RegExp(r'\((city|national|highway)\)').firstMatch(courseLine)?.group(1);
+  if (off == (profile != null)) {
+    throw FormatException('$name: 코스 줄은 도로 유형 (city|national|highway)이나 "켜지 않음" 가운데 하나를 적는다: $courseLine');
+  }
+  if (off != name.contains('course-off')) throw FormatException('$name: 파일 이름과 코스 줄이 맞지 않는다: $courseLine');
   return ExpectedHeader(courseLine: courseLine, profile: profile, courseOff: off);
 }
 
@@ -100,7 +102,7 @@ void runScenarios(Directory dir, {required String label, bool skipWhenEmpty = tr
       final report = StringBuffer()
         ..writeln('# 재생 결과: $name')
         ..writeln()
-        ..writeln('- expected.md 코스 줄: ${header.courseLine ?? '(없음)'}')
+        ..writeln('- expected.md 코스 줄: ${header.courseLine}')
         ..writeln('- 재생한 코스: ${header.courseOff ? '켜지 않음' : '예제 코스 (${course.roadProfile})'}')
         ..writeln('- 위치 ${samples.length}개')
         ..writeln()

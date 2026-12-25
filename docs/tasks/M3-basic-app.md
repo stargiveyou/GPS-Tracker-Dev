@@ -111,8 +111,8 @@ Husky 결정: 지도 영역은 자리만 두고 지도 플러그인 결정 뒤�
 - [ ] B2·B7 동기화와 사진 캐시 실기기 확인: docs/tasks/M3-B2-checklist.md (M2-A6과 함께 해도 됨)
 - [ ] B1·B3 화면 표시와 디버그 오버레이 실기기 확인: docs/tasks/M3-B1-checklist.md (M2-A6과 함께 하면 좋음)
 - [ ] B4 화면 정리 실기기 확인: docs/tasks/M3-B4-checklist.md
-- [ ] 시나리오 7개 확인: 에이전트 초안이 docs/scenarios/draft/에 있다 (2026-12-25 Husky 요청, 판정 코드를 쓰지 않고 규칙에서 따로 계산). 맞으면 docs/scenarios/로 옮긴다. 목적지 넘기기 기준은 contracts/rules.md '해석' 절
-- [ ] 기대 결과 형식 확인: 초안은 (1)로 만들었다. (1) expected.md 아래에 기계용 블록 덧붙이기 (2) `<이름>.expected.json` 따로 두기 중 선택 (app-dev 제안, M2 A2 보고)
+- [x] 시나리오 7개 확정 (2026-12-25 Husky. 에이전트 초안, 판정 코드를 쓰지 않고 규칙에서 따로 계산). 목적지 넘기기 기준은 contracts/rules.md '해석' 절
+- [x] 기대 결과 형식: (1)로 확정 (2026-12-25 Husky). (1) expected.md 아래에 기계용 블록 덧붙이기 (2) `<이름>.expected.json` 따로 두기 중 선택 (app-dev 제안, M2 A2 보고)
 - [ ] 시나리오가 예제 코스가 아닌 코스를 쓸 때 `코스 파일:` 줄을 둘지
 - [ ] CSV에 정확한 위치 권한 열 `precise`(1/0, 선택)를 더할지
 
