@@ -13,10 +13,9 @@
 Husky 쪽 (먼저 할수록 막힌 일이 풀리는 순서)
 
 1. M2-A6 실기기 확인과 결정 2건 (백그라운드 구조, 지도 플러그인). 결정에 따라 D5와 M3 B4 지도 영역이 열리고, 권장안이 안 되면 네이티브·헤드리스 부분을 다시 만든다.
-2. 판정 시나리오 초안 7개와 기대 결과 형식 확인 (docs/scenarios/draft/, 2026-12-25 에이전트가 만든 초안). M3 B6이 이것을 기다린다.
-3. 맥미니 서버 확인 (M1 체크리스트, 응답 압축·보안 헤더).
-4. M3·M4·M6 실기기 체크리스트, 맥미니 Xcode 작업, Sentry 설정.
-5. M5 현장 주행 (관문 A), 그 뒤 실제 원고·사진 입력 (M6), M7 내부 배포.
+2. 맥미니 서버 확인 (M1 체크리스트, 응답 압축·보안 헤더).
+3. M3·M4·M6 실기기 체크리스트, 맥미니 Xcode 작업, Sentry 설정.
+4. M5 현장 주행 (관문 A), 그 뒤 실제 원고·사진 입력 (M6), M7 내부 배포.
 
 자세한 목록은 아래 'Husky가 할 일'.
 
@@ -34,7 +33,7 @@ Android 빌드 확인 (2026-12-25, 클라우드 컨테이너, Flutter 3.50.3): �
 | --- | --- | --- |
 | M1 서버·관리 웹 v0 | 코드 완료. 맥미니 설정·백업 복원 확인은 Husky | docs/tasks/macmini-server-checklist.md, M1-W6-checklist.md |
 | M2 기술 검증 | 코드 완료. 실기기 확인(A6)과 결정 2건(백그라운드 구조, 지도 플러그인)은 Husky | docs/tasks/M2-*.md |
-| M3 기본 앱 | B1~B4·B7 완료·검수 통과. B5 구현, 시나리오 초안 7개 통과. B6은 Husky의 초안 확인 대기 | docs/tasks/M3-basic-app.md |
+| M3 기본 앱 | B1~B7 완료, B6 재검수 통과 (2026-12-25, 시나리오 7개 확정). 지도 영역은 지도 플러그인 결정 뒤, 실기기 확인 남음 | docs/tasks/M3-basic-app.md |
 | M4 백그라운드 감지 | C1~C7 검수 통과. 실기기·맥미니 확인만 남음 | docs/tasks/M4-background.md, M4-checklist.md |
 | M5 현장 테스트 | 시작 전 (Husky 주행) | |
 | M6 완성도 | 원고 없이 되는 코드 진행 중 (아래) | docs/tasks/M6-polish.md, M6-checklist.md |
@@ -65,7 +64,7 @@ M6에서 에이전트가 할 코드 일은 D5(지도 플러그인 결정 뒤)뿐
 5. M6 체크리스트: M6-checklist.md (1 본문 재생, 2 크래시 리포트, 3 위치 로그 내보내기).
 6. 맥미니 Xcode 작업: app/README.md '맥미니 확인 목록' (iOS 빌드, time-sensitive entitlement 연결, flutter_tts·오디오 세션, SpeechAudioSession).
 7. Sentry: 계정·프로젝트, 'Prevent Storing of IP Addresses'·Data Scrubber 켜기, DSN은 빌드 명령에만 (app/README.md '크래시 리포트 (M6 D3)').
-8. 판정 시나리오 초안 7개와 기대 결과 형식 확인(docs/scenarios/draft/, M3 B6).
+8. 주행 기준 10km/h 근처 시나리오를 더할지 결정 (M3 B6 권고, 급하지 않음).
 9. 실제 코스 원고와 사진 (M6).
 
 ## 팀 운영 메모
